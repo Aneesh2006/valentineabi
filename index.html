@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Montserrat+Alternates:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS (utility layer) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FFF9F7',
+                        blush: '#FFCDD6',
+                        rosewood: '#7B3B46',
+                        dustgold: '#E6C7A8',
+                    },
+                    fontFamily: {
+                        heading: ['"Montserrat Alternates"', 'sans-serif'],
+                        body: ['"Inter"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="antialiased">
+
+    <!-- ═══════════════════════════════════════════════
+         Background: Petals Container
+         ═══════════════════════════════════════════════ -->
+    <div id="petals-container"></div>
+
+    <!-- Petal Burst Overlay (for transition effects) -->
+    <div id="petal-burst-overlay" class="petal-burst-overlay"></div>
+
+    <!-- ═══════════════════════════════════════════════
+         "Stuck With Me" Overlay (NO response)
+         ═══════════════════════════════════════════════ -->
+    <div id="stuck-overlay" class="stuck-overlay" role="dialog" aria-modal="true" aria-label="Playful response">
+        <div class="stuck-overlay-content">
+            <span class="stuck-overlay-emoji">💕</span>
+            <p class="stuck-overlay-text">Now you're stuck with me!</p>
+            <p class="stuck-overlay-sub">Redirecting to the only option&hellip;</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         Main Container
+         ═══════════════════════════════════════════════ -->
+    <main class="main-container">
+
+        <!-- ─── Part 1: Hero Section ─────────────── -->
+        <section id="hero-section" class="section visible-section" aria-label="Welcome">
+            
+            <header class="hero-header hero-fade-in delay-1">
+                <h1 class="hero-title">
+                    <span class="pen-stroke">For my favorite person</span>
+                </h1>
+                <div class="hero-divider"></div>
+            </header>
+
+            <p class="hero-subtitle hero-fade-in delay-2">
+                I made something for you&hellip;
+            </p>
+
+            <div class="hero-fade-in delay-3" style="margin-top: 2.5rem;">
+                <button id="hero-continue-btn" class="btn-continue" aria-label="Continue to next section">
+                    CONTINUE
+                </button>
+            </div>
+
+        </section>
+
+        <!-- ─── Part 2: Card Carousel ────────────── -->
+        <section id="cards-section" class="section hidden-section" style="display:none;" aria-label="Our story">
+
+            <div class="cards-section">
+                <!-- Card deck — cards injected by JS -->
+                <div id="card-deck" class="card-deck-container" role="list" aria-live="polite">
+                    <!-- Cards are dynamically inserted here -->
+                </div>
+
+                <!-- Card counter -->
+                <p id="card-counter" class="card-counter" aria-live="polite"></p>
+
+                <!-- Next button -->
+                <button id="card-next-btn" class="btn-card-next" aria-label="Next card">
+                    NEXT
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- ─── Part 3: Proposal ─────────────────── -->
+        <section id="proposal-section" class="section hidden-section" style="display:none;" aria-label="The question">
+
+            <div class="proposal-section">
+                <h2 class="proposal-title">Will you be my Valentine?</h2>
+
+                <div class="proposal-buttons">
+                    <!-- YES button — prominent and visible -->
+                    <button id="yes-btn" class="btn-yes" aria-label="Yes, I will be your Valentine">
+                        YES
+                    </button>
+
+                    <!-- NO button — visible but muted -->
+                    <div class="no-btn-wrapper">
+                        <button id="no-btn" class="btn-no" aria-label="No (just kidding)" tabindex="0">
+                            NO
+                        </button>
+                        <p class="no-btn-hint">unfortunately this doesn't work</p>
+                    </div>
+                </div>
+
+                <p class="proposal-hint">
+                    Press <kbd>Y</kbd> for Yes
+                </p>
+            </div>
+
+        </section>
+
+        <!-- ─── Part 4: Success ──────────────────── -->
+        <section id="success-section" class="section hidden-section" style="display:none;" aria-label="Celebration">
+
+            <div class="success-section">
+                <h2 id="success-title" class="success-title">Forever Starts Now</h2>
+                <p class="success-subtitle">I love you and you are my little baby girl.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Main Script -->
+    <script src="script.js"></script>
+
+</body>
+</html>

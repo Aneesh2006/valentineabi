@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Montserrat+Alternates:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FFF9F7',
+                        blush: '#FFCDD6',
+                        rosewood: '#7B3B46',
+                        dustgold: '#E6C7A8',
+                    },
+                    fontFamily: {
+                        heading: ['"Montserrat Alternates"', 'sans-serif'],
+                        body: ['"Inter"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --cream: #FFF9F7;
+            --blush: #FFCDD6;
+            --rosewood: #7B3B46;
+            --dustgold: #E6C7A8;
+        }
+
+        body {
+            background-color: var(--cream);
+            color: var(--rosewood);
+            overflow-x: hidden;
+            transition: background-color 0.8s ease;
+        }
+
+        /* Animated Pen Stroke Underline */
+        .pen-stroke {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .pen-stroke::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background-color: var(--dustgold);
+            transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 2px;
+        }
+
+        .loaded .pen-stroke::after {
+            width: 100%;
+        }
+
+        /* Petal Animation */
+        .petal {
+            position: fixed;
+            top: -10vh;
+            background-color: var(--blush);
+            opacity: 0.6;
+            border-radius: 100% 0 100% 0;
+            pointer-events: none;
+            z-index: 0;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(720deg);
+            }
+        }
+
+        /* Typography Animation */
+        .fade-text {
+            animation: textIn 1s ease-out forwards;
+        }
+
+        @keyframes textIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+                letter-spacing: 0.05em;
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+                letter-spacing: 0;
+            }
+        }
+
+        /* Accessibility Tooltip */
+        .tooltip {
+            visibility: hidden;
+            background-color: var(--rosewood);
+            color: var(--cream);
+            text-align: center;
+            border-radius: 4px;
+            padding: 5px 10px;
+            position: absolute;
+            z-index: 10;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.75rem;
+            width: 200px;
+            pointer-events: none;
+        }
+
+        .tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--rosewood) transparent transparent transparent;
+        }
+
+        button:focus .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Smooth section transitions */
+        .section-transition {
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .hidden-section {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            transform: scale(0.98);
+        }
+
+        .visible-section {
+            opacity: 1;
+            pointer-events: auto;
+            position: relative;
+            transform: scale(1);
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            .petal { display: none; }
+            .pen-stroke::after { transition: none; width: 100%; }
+            * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col items-center justify-center selection:bg-rosewood selection:text-cream">
+
+    <!-- Background Elements -->
+    <div id="petals-container"></div>
+
+    <!-- Main Container -->
+    <main class="relative w-full max-w-2xl px-6 py-12 z-10 text-center">
+        
+        <!-- Header / Hero -->
+        <header class="mb-12">
+            <h1 class="font-heading text-xl md:text-2xl tracking-widest text-rosewood uppercase mb-2">
+                <span class="pen-stroke">A Moment For Us</span>
+            </h1>
+            <div class="h-px w-16 bg-rosewood/20 mx-auto mt-4"></div>
+        </header>
+
+        <!-- Dynamic Content Area -->
+        <div class="relative min-h-[200px] flex items-center justify-center">
+            
+            <!-- Step 1: Reasons Slider -->
+            <div id="reasons-view" class="visible-section w-full section-transition">
+                <div id="reason-text" class="font-body text-2xl md:text-4xl text-rosewood font-light leading-snug mb-12 min-h-[3em] flex items-center justify-center">
+                    <!-- Text injected by JS -->
+                </div>
+                
+                <button id="next-btn" class="group relative px-6 py-3 font-heading text-sm tracking-widest text-rosewood/70 hover:text-rosewood transition-colors focus:outline-none focus:ring-1 focus:ring-rosewood/30 rounded-full">
+                    <span class="relative z-10">CONTINUE</span>
+                    <span class="absolute bottom-2 left-1/2 w-0 h-px bg-rosewood transition-all duration-300 group-hover:w-1/2 group-hover:-translate-x-1/2"></span>
+                </button>
+            </div>
+
+            <!-- Step 2: Final Proposal -->
+            <div id="proposal-view" class="hidden-section w-full section-transition">
+                <h2 class="font-heading text-4xl md:text-5xl lg:text-6xl text-rosewood mb-12">
+                    Will you be mine?
+                </h2>
+
+                <div class="flex flex-col md:flex-row items-center justify-center gap-6 relative h-[100px]">
+                    <!-- YES Button -->
+                    <button id="yes-btn" class="bg-rosewood text-cream font-heading px-10 py-3 rounded shadow-lg hover:shadow-xl hover:bg-[#682e38] transition-all transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rosewood text-lg tracking-wide">
+                        YES
+                    </button>
+
+                    <!-- NO Button -->
+                    <div class="relative inline-block">
+                        <button id="no-btn" class="bg-transparent border border-rosewood text-rosewood font-heading px-10 py-3 rounded hover:bg-rosewood/5 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rosewood text-lg tracking-wide" tabindex="0">
+                            NO
+                            <span class="tooltip">Keyboard: Press N for No, Y for Yes</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <p class="mt-12 text-rosewood/40 font-body text-xs tracking-widest uppercase">
+                    Press <span class="font-bold">Y</span> for Yes &bull; <span class="font-bold">N</span> for No
+                </p>
+            </div>
+
+            <!-- Step 3: Success Message -->
+            <div id="success-view" class="hidden-section w-full section-transition">
+                <h2 class="font-heading text-4xl md:text-5xl text-rosewood mb-6 animate-bounce">
+                    Forever Starts Now
+                </h2>
+                <p class="font-body text-xl text-rosewood/80">
+                    I love you.
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- Configuration ---
+        const reasons = [
+            "Your laugh is my favorite sound.",
+            "You make the ordinary feel magical.",
+            "I've never been happier than I am with you.",
+            "I want to build a future together.",
+            "I have one question..."
+        ];
+
+        // --- DOM Elements ---
+        const reasonsView = document.getElementById('reasons-view');
+        const proposalView = document.getElementById('proposal-view');
+        const successView = document.getElementById('success-view');
+        const reasonText = document.getElementById('reason-text');
+        const nextBtn = document.getElementById('next-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const body = document.body;
+
+        let currentReasonIndex = 0;
+
+        // --- Initialization ---
+        window.addEventListener('load', () => {
+            document.body.classList.add('loaded');
+            updateReason();
+            startPetals();
+        });
+
+        // --- Logic: Reasons Slider ---
+        function updateReason() {
+            // Fade out
+            reasonText.style.opacity = '0';
+            reasonText.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                reasonText.textContent = reasons[currentReasonIndex];
+                
+                // Trigger reflow for animation restart
+                void reasonText.offsetWidth;
+                
+                // Fade in styling (handled via CSS class reset or inline transition)
+                reasonText.style.transition = 'opacity 0.8s ease, transform 0.8s ease, letter-spacing 0.8s ease';
+                reasonText.style.opacity = '1';
+                reasonText.style.transform = 'translateY(0)';
+                
+                // Change button text on last step
+                if (currentReasonIndex === reasons.length - 1) {
+                    nextBtn.innerHTML = '<span class="relative z-10">ASK ME</span>';
+                }
+            }, 300);
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentReasonIndex < reasons.length - 1) {
+                currentReasonIndex++;
+                updateReason();
+            } else {
+                // Transition to Proposal
+                transitionToProposal();
+            }
+        });
+
+        function transitionToProposal() {
+            reasonsView.classList.remove('visible-section');
+            reasonsView.classList.add('hidden-section');
+            
+            setTimeout(() => {
+                reasonsView.style.display = 'none'; // Remove from flow
+                proposalView.classList.remove('hidden-section');
+                proposalView.classList.add('visible-section');
+                yesBtn.focus(); // Accessibility focus move
+            }, 800);
+        }
+
+        // --- Logic: The "No" Button Interaction ---
+        
+        // Mouse: Run away
+        noBtn.addEventListener('mouseover', (e) => {
+            // Check for reduced motion
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReducedMotion) return;
+
+            const x = (Math.random() - 0.5) * 200; // -100 to 100
+            const y = (Math.random() - 0.5) * 100; // -50 to 50
+            
+            noBtn.style.transform = `translate(${x}px, ${y}px)`;
+            noBtn.style.transition = 'transform 0.3s ease-out';
+        });
+
+        // Keyboard: Accessible path
+        noBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                alert("Nice try, but I really want you to say Yes! 😉");
+            }
+        });
+
+        // --- Logic: The "Yes" Button Interaction ---
+        yesBtn.addEventListener('click', handleYes);
+
+        function handleYes() {
+            // Fire Confetti
+            const duration = 3000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            const randomInRange = (min, max) => Math.random() * (max - min) + min;
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 50 * (timeLeft / duration);
+                
+                // Use Rosewood and Gold colors
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+                    colors: ['#7B3B46', '#E6C7A8', '#FFCDD6']
+                }));
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+                    colors: ['#7B3B46', '#E6C7A8', '#FFCDD6']
+                }));
+            }, 250);
+
+            // Transition UI
+            proposalView.classList.remove('visible-section');
+            proposalView.classList.add('hidden-section');
+            
+            setTimeout(() => {
+                proposalView.style.display = 'none';
+                successView.classList.remove('hidden-section');
+                successView.classList.add('visible-section');
+            }, 800);
+        }
+
+        // --- Logic: Global Keyboard Shortcuts ---
+        document.addEventListener('keydown', (e) => {
+            // Only listen if we are in the proposal view
+            if (!proposalView.classList.contains('visible-section')) return;
+
+            if (e.key.toLowerCase() === 'y') {
+                handleYes();
+            } else if (e.key.toLowerCase() === 'n') {
+                alert("Nice try, but I really want you to say Yes! 😉");
+            }
+        });
+
+        // --- Logic: Petal Animation System ---
+        function startPetals() {
+            const container = document.getElementById('petals-container');
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            
+            if (prefersReducedMotion) return;
+
+            // Create a petal every 800ms
+            setInterval(() => {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                
+                // Random properties
+                const size = Math.random() * 10 + 10; // 10px to 20px
+                const left = Math.random() * 100; // 0 to 100vw
+                const duration = Math.random() * 5 + 5; // 5s to 10s
+                const delay = Math.random() * 2;
+                
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size}px`;
+                petal.style.left = `${left}vw`;
+                petal.style.animationDuration = `${duration}s`;
+                petal.style.animationDelay = `${delay}s`;
+                
+                container.appendChild(petal);
+
+                // Cleanup
+                setTimeout(() => {
+                    petal.remove();
+                }, (duration + delay) * 1000);
+
+            }, 800);
+        }
+
+    </script>
+</body>
+</html>
